@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16111a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="밤결챗">
+<meta property="og:title" content="밤결챗 - 익명 성향 랜덤채팅">
+<meta property="og:description" content="가입 없이, 기록 없이. 성향이 맞는 사람과 1:1 익명 대화">
+<title>밤결챗 - 익명 성향 랜덤채팅</title>
+<style>
+:root{--bg:#16111a;--card:#211a27;--line:#352b3d;--text:#f1ebf4;--sub:#a597ad;--accent:#c2416b;--accent2:#e86a92;--me:#c2416b;--them:#2c2334}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-size:15px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo b{color:var(--accent2)}
+.pill{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+.wrap{padding:4px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.hero{padding:8px 0 4px}.hero h1{font-size:24px;line-height:1.35;letter-spacing:-.6px}.hero p{color:var(--sub);margin-top:6px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.label{font-size:13px;color:var(--sub);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:14px;color:var(--sub);transition:.12s}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+details summary{cursor:pointer;color:var(--sub);font-size:14px;font-weight:600;list-style:none}
+details summary::after{content:" ▾"}details[open] summary::after{content:" ▴"}
+details .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.hint{font-size:12px;color:var(--sub);line-height:1.5}
+.btn{background:var(--accent);color:#fff;border-radius:14px;padding:15px;font-weight:700;font-size:16px;width:100%}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.small{padding:10px 12px;font-size:14px;border-radius:11px;width:auto}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:none}
+footer{text-align:center;font-size:12px;color:var(--sub);padding:12px 18px 28px;line-height:1.8}
+footer a{color:var(--sub);margin:0 6px}
+/* waiting */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.pulse{width:84px;height:84px;border-radius:50%;background:var(--accent);animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #c2416b99}70%{box-shadow:0 0 0 34px #c2416b00}100%{box-shadow:0 0 0 0 #c2416b00}}
+/* chat */
+#chat{height:100dvh}
+.chatbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.chatbar .who{flex:1;min-width:0}.who .n{font-weight:700}.who .t{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{padding:8px 10px;border-radius:10px;font-size:13px;color:var(--sub);border:1px solid var(--line)}
+.icon.red{color:#ff8a9b;border-color:#5a2b36}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
+.m.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
+.m img{max-width:220px;max-height:280px;border-radius:12px;display:block}
+.m.img{padding:4px;background:transparent}
+.sys{align-self:center;font-size:12px;color:var(--sub);background:#ffffff0d;border-radius:99px;padding:5px 12px;margin:6px 0;text-align:center}
+.dice{align-self:center;background:#2a1f30;border:1px dashed var(--accent);border-radius:14px;padding:10px 14px;font-size:14px;text-align:center;margin:6px 0}
+.typing{font-size:12px;color:var(--sub);padding:0 16px 6px;height:18px}
+.composer{display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:flex-end}
+.composer textarea{resize:none;max-height:110px;min-height:44px;border-radius:22px;padding:11px 15px}
+.composer .send{background:var(--accent);color:#fff;border-radius:22px;padding:0 16px;height:44px;font-weight:700;flex:none}
+.composer .tool{height:44px;width:40px;flex:none;font-size:20px;border-radius:50%}
+.endbar{display:none;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.endbar.on{display:flex}.endbar .btn{flex:1}
+/* modal */
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow-y:auto}
+.sheet h2{font-size:18px}.sheet p{color:var(--sub);font-size:14px;line-height:1.55}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.radio{display:flex;flex-direction:column;gap:6px}
+.radio label{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font-size:14px}
+.radio input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.saved{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.saved .n{flex:1}.dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}
+.dot.online{background:#4ade80}.dot.busy{background:#facc15}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:40;display:none;max-width:90%}
+.doc{white-space:pre-wrap;font-size:14px;line-height:1.7;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 시작 화면 -->
+<section class="screen on" id="home">
+  <header><div class="logo">밤결<b>챗</b></div><span class="pill" id="online">접속 중 -</span></header>
+  <div class="wrap">
+    <div class="hero"><h1>성향이 맞는 사람과<br>익명으로 대화해요</h1><p>가입 없이 시작하고, 대화 내용은 저장되지 않아요.</p></div>
+
+    <div class="card">
+      <div class="label">닉네임</div>
+      <input id="nick" maxlength="12" placeholder="비워두면 '익명'">
+      <div class="label">내 성향</div><div class="chips" data-single data-name="my-pref"></div>
+      <div class="label">내 성별</div><div class="chips" data-single data-name="my-gender"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">만나고 싶은 상대 · 성향</div><div class="chips" data-multi data-name="want-pref"></div>
+      <div class="label">만나고 싶은 상대 · 성별</div><div class="chips" data-multi data-name="want-gender"></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>지역 · 상태 설정 (선택)</summary>
+        <div class="inner">
+          <div class="label">내 지역</div><div class="chips" data-single data-name="my-region"></div>
+          <div class="label">원하는 지역</div><div class="chips" data-multi data-name="want-region"></div>
+          <div class="label">내 상태</div><div class="chips" data-single data-name="my-status"></div>
+          <div class="label">원하는 상태</div><div class="chips" data-multi data-name="want-status"></div>
+          <p class="hint">지역이나 상태를 골라두면 그 정보를 공개한 사람끼리만 매칭돼요. '비공개'인 사람은 이런 조건이 걸린 매칭에서 제외돼요.</p>
+        </div>
+      </details>
+    </div>
+
+    <label class="check"><input type="checkbox" id="adult"> <span>만 19세 이상이며 <a href="#" data-doc="rules" style="color:var(--accent2)">이용규칙</a>에 동의해요.</span></label>
+    <button class="btn" id="start">시작하기</button>
+    <button class="btn ghost" id="openSaved">또 만나기 목록</button>
+  </div>
+  <footer>
+    <a href="#" data-doc="terms">이용약관</a>·<a href="#" data-doc="privacy">개인정보처리방침</a>·<a href="#" data-doc="rules">이용규칙</a><br>
+    운영: (운영자명) · 문의: (이메일) · 무료 서비스
+  </footer>
+</section>
+
+<!-- 대기 -->
+<section class="screen" id="wait">
+  <div class="center">
+    <div class="pulse"></div>
+    <h2>상대를 찾고 있어요</h2>
+    <p class="hint" id="waitHint">조건이 많을수록 조금 더 걸릴 수 있어요.</p>
+    <button class="btn ghost small" id="stop">그만 찾기</button>
+  </div>
+</section>
+
+<!-- 채팅 -->
+<section class="screen" id="chat">
+  <div class="chatbar">
+    <button class="icon" id="home2">처음으로</button>
+    <div class="who"><div class="n" id="pNick">익명</div><div class="t" id="pInfo"></div></div>
+    <button class="icon" id="saveP">또 만나기</button>
+    <button class="icon red" id="reportBtn">신고</button>
+  </div>
+  <div id="msgs"></div>
+  <div class="typing" id="typing"></div>
+  <div class="composer" id="composer">
+    <button class="tool" id="diceBtn" title="주사위">🎲</button>
+    <button class="tool" id="photoBtn" title="사진">📷</button>
+    <input type="file" id="photo" accept="image/*" hidden>
+    <textarea id="input" rows="1" maxlength="500" placeholder="메시지 입력"></textarea>
+    <button class="send" id="send">보내기</button>
+  </div>
+  <div class="endbar" id="endbar">
+    <button class="btn ghost" id="toHome">처음으로</button>
+    <button class="btn" id="newP">새 상대 찾기</button>
+  </div>
+</section>
+
+<!-- 제한 -->
+<section class="screen" id="banned">
+  <div class="center">
+    <h2>이용이 제한되었어요</h2>
+    <p class="hint" id="banInfo"></p>
+    <textarea id="appealText" rows="4" maxlength="1000" placeholder="이의제기 사유를 적어 주세요. 운영자가 신고된 대화와 함께 확인해요. (제한 1건당 1회)"></textarea>
+    <button class="btn" id="appealBtn">이의제기</button>
+  </div>
+</section>
+</div>
+
+<!-- 모달들 -->
+<div class="modal" id="mEnd"><div class="sheet">
+  <h2>대화를 끝낼까요?</h2><p>대화를 끝내면 내용이 모두 지워져요.</p>
+  <div class="row"><button class="btn ghost" data-close>계속하기</button><button class="btn" id="endYes">끝내기</button></div>
+</div></div>
+
+<div class="modal" id="mReport"><div class="sheet">
+  <h2>신고하기</h2><p>최근 대화 내용과 사진이 운영자에게 전달되고, 대화가 종료돼요.</p>
+  <div class="radio">
+    <label><input type="radio" name="rr" value="sexual" checked>원치 않는 성적 대화</label>
+    <label><input type="radio" name="rr" value="abuse">욕설·비하·괴롭힘</label>
+    <label><input type="radio" name="rr" value="minor">미성년자로 보여요</label>
+    <label><input type="radio" name="rr" value="ad">광고·홍보·사기</label>
+    <label><input type="radio" name="rr" value="etc">기타</label>
+  </div>
+  <textarea id="rDetail" rows="3" maxlength="500" placeholder="자세한 내용 (선택)"></textarea>
+  <div class="row"><button class="btn ghost" data-close>취소</button><button class="btn" id="rSend">신고하기</button></div>
+</div></div>
+
+<div class="modal" id="mSaved"><div class="sheet">
+  <h2>또 만나기</h2><p>저장한 상대가 접속 중이면 대화를 요청할 수 있어요.</p>
+  <div id="savedList"></div>
+  <button class="btn ghost" data-close>닫기</button>
+</div></div>
+
+<div class="modal" id="mReq"><div class="sheet">
+  <h2>대화 요청이 왔어요</h2><p id="reqText"></p>
+  <div class="row"><button class="btn ghost" id="reqNo">거절</button><button class="btn" id="reqYes">수락</button></div>
+</div></div>
+
+<div class="modal" id="mResume"><div class="sheet">
+  <h2>아까 끊긴 상대가 돌아왔어요</h2><p id="resumeText">대화를 이어갈까요?</p>
+  <div class="row"><button class="btn ghost" id="resNo">끝내기</button><button class="btn" id="resYes">이어하기</button></div>
+</div></div>
+
+<div class="modal" id="mVerify"><div class="sheet">
+  <h2>성인인증</h2>
+  <p>휴대폰·간편인증으로 한 번만 인증하면 이 브라우저에서 1년간 유지돼요. 이름·전화번호·생년월일은 저장하지 않고, 성인 여부와 중복 확인용 암호값만 보관해요.</p>
+  <div class="row"><button class="btn ghost" id="verifyLater">나중에</button><button class="btn" id="verifyGo">인증하기</button></div>
+</div></div>
+
+<div class="modal" id="mNotice"><div class="sheet">
+  <h2>업데이트 소식</h2>
+  <p>· 대화가 멈추면 🎲 주사위로 이야깃거리를 뽑아 보세요.<br>· 마음에 든 상대는 '또 만나기'로 저장할 수 있어요.</p>
+  <button class="btn" data-close id="noticeOk">확인</button>
+</div></div>
+
+<div class="modal" id="mDoc"><div class="sheet">
+  <h2 id="docTitle"></h2><div class="doc" id="docBody"></div>
+  <button class="btn ghost" data-close>닫기</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+const OPTS = {
+  pref: [['private','비공개'],['dom','돔'],['sub','섭'],['switch','스위치'],['master','마스터'],['slave','슬레이브'],['sadist','새디스트'],['masochist','마조히스트'],['vanilla','바닐라'],['etc','기타']],
+  gender: [['private','비공개'],['m','남성'],['f','여성'],['other','기타']],
+  region: [['private','비공개'],['seoul','서울'],['gyeonggi','경기'],['incheon','인천'],['gangwon','강원'],['chungcheong','충청'],['jeolla','전라'],['gyeongsang','경상'],['jeju','제주'],['overseas','해외']],
+  status: [['private','비공개'],['taken','애인·기혼'],['single','솔로']],
+};
+const LABEL = Object.fromEntries(Object.values(OPTS).flat());
+
+// 칩 렌더링
+const saved = store.get('form', {});
+document.querySelectorAll('.chips').forEach((box) => {
+  const name = box.dataset.name, key = name.split('-')[1], multi = 'multi' in box.dataset;
+  const list = multi ? [['any','상관없음'], ...OPTS[key].filter(([v]) => v !== 'private')] : OPTS[key];
+  const cur = saved[name] ?? (multi ? ['any'] : 'private');
+  list.forEach(([v, t]) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = t; b.dataset.v = v;
+    if (multi ? cur.includes(v) : cur === v) b.classList.add('on');
+    b.onclick = () => {
+      if (!multi) { box.querySelectorAll('.chip').forEach((c) => c.classList.remove('on')); b.classList.add('on'); return; }
+      if (v === 'any') { box.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); return; }
+      b.classList.toggle('on');
+      box.querySelector('[data-v="any"]').classList.toggle('on', !box.querySelector('.chip.on:not([data-v="any"])'));
+    };
+    box.appendChild(b);
+  });
+});
+const val = (name) => {
+  const box = document.querySelector(`[data-name="${name}"]`);
+  const on = [...box.querySelectorAll('.chip.on')].map((c) => c.dataset.v);
+  return 'multi' in box.dataset ? on : on[0];
+};
+$('#nick').value = saved.nick || '';
+$('#adult').checked = !!store.get('adult', false);
+
+// 화면 / 모달 / 토스트
+const show = (id) => { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); };
+const open = (id) => $('#' + id).classList.add('on');
+const close = (id) => $('#' + id).classList.remove('on');
+document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.modal').classList.remove('on')));
+document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'mReq' && m.id !== 'mResume') m.classList.remove('on'); }));
+let tt; const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => (el.style.display = 'none'), 2400); };
+
+// 소켓
+const socket = io();
+let partner = null, chatting = false;
+socket.on('connect', () => socket.emit('hello', { clientId: store.get('cid', null) }));
+socket.on('welcome', ({ clientId }) => store.set('cid', clientId));
+socket.on('toast', toast);
+
+async function stats() { try { const r = await (await fetch('/stats')).json(); $('#online').textContent = `접속 중 ${r.online}명`; } catch {} }
+stats(); setInterval(stats, 15000);
+
+// 시작
+function findPartner() {
+  const form = { nick: $('#nick').value.trim() };
+  document.querySelectorAll('.chips').forEach((b) => (form[b.dataset.name] = val(b.dataset.name)));
+  store.set('form', form);
+  socket.emit('find', {
+    adult: $('#adult').checked, nick: form.nick,
+    profile: { pref: form['my-pref'], gender: form['my-gender'], region: form['my-region'], status: form['my-status'] },
+    want: { pref: form['want-pref'], gender: form['want-gender'], region: form['want-region'], status: form['want-status'] },
+  });
+}
+$('#start').onclick = () => {
+  if (!$('#adult').checked) return toast('만 19세 이상 확인에 체크해 주세요.');
+  store.set('adult', true);
+  const v = store.get('verified', 0);
+  if (!(v > Date.now()) && !sessionStorage.getItem('verifyLater')) return open('mVerify');
+  findPartner();
+};
+$('#verifyLater').onclick = () => { sessionStorage.setItem('verifyLater', '1'); close('mVerify'); findPartner(); };
+$('#verifyGo').onclick = () => {
+  // TODO: PASS/간편인증 업체 연동 후, 서버에서 결과 검증 → 성공 시 아래처럼 1년 유효 기록
+  // store.set('verified', Date.now() + 365*864e5)
+  toast('본인인증 업체 연동 후 사용할 수 있어요.');
+};
+
+socket.on('waiting', () => show('wait'));
+$('#stop').onclick = () => socket.emit('stop');
+socket.on('stopped', () => show('home'));
+
+// 채팅
+const msgs = $('#msgs');
+const add = (el) => { msgs.appendChild(el); msgs.scrollTop = msgs.scrollHeight; };
+const sys = (t) => { const d = document.createElement('div'); d.className = 'sys'; d.textContent = t; add(d); };
+function setChatting(on) { chatting = on; $('#composer').style.display = on ? 'flex' : 'none'; $('#endbar').classList.toggle('on', !on); }
+
+socket.on('matched', (p) => {
+  partner = p; show('chat');
+  if (!p.resumed) msgs.innerHTML = '';
+  setChatting(true);
+  $('#pNick').textContent = p.nick;
+  const pr = p.profile;
+  $('#pInfo').textContent = [pr.pref, pr.gender, pr.region, pr.status].filter((x) => x && x !== 'private').map((x) => LABEL[x]).join(' · ') || '정보 비공개';
+  sys(p.resumed ? '대화가 다시 연결됐어요.' : `${p.nick} 님과 연결됐어요. 서로 존중하며 대화해 주세요.`);
+  $('#input').focus();
+});
+socket.on('msg', (m) => {
+  const d = document.createElement('div');
+  d.className = 'm ' + (m.mine ? 'me' : 'them') + (m.image ? ' img' : '');
+  if (m.image) { const i = new Image(); i.src = m.image; i.onload = () => (msgs.scrollTop = msgs.scrollHeight); d.appendChild(i); } else d.textContent = m.text;
+  add(d); if (!m.mine) $('#typing').textContent = '';
+});
+let typT; socket.on('typing', () => { $('#typing').textContent = '상대가 입력 중…'; clearTimeout(typT); typT = setTimeout(() => ($('#typing').textContent = ''), 2500); });
+socket.on('dice', ({ topic, by }) => { const d = document.createElement('div'); d.className = 'dice'; d.textContent = `🎲 ${by === 'me' ? '내가' : '상대가'} 뽑은 주제\n${topic}`; d.style.whiteSpace = 'pre-wrap'; add(d); });
+
+function send() {
+  const t = $('#input').value.trim(); if (!t || !chatting) return;
+  socket.emit('msg', { text: t }); $('#input').value = ''; $('#input').style.height = '';
+}
+$('#send').onclick = send;
+$('#input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+let lastTyping = 0;
+$('#input').addEventListener('input', (e) => {
+  e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px';
+  if (Date.now() - lastTyping > 1500) { lastTyping = Date.now(); socket.emit('typing'); }
+});
+$('#diceBtn').onclick = () => socket.emit('dice');
+$('#photoBtn').onclick = () => $('#photo').click();
+$('#photo').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  // 긴 변 1280px로 줄여서 전송
+  const img = await createImageBitmap(f).catch(() => null); if (!img) return toast('이미지를 읽을 수 없어요.');
+  const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  socket.emit('msg', { image: c.toDataURL('image/jpeg', 0.82) });
+};
+
+// 종료 / 다음 상대
+const askEnd = () => (chatting ? open('mEnd') : (show('home'), stats()));
+$('#home2').onclick = askEnd;
+$('#endYes').onclick = () => { close('mEnd'); socket.emit('leave'); };
+socket.on('left', () => { setChatting(false); show('home'); msgs.innerHTML = ''; stats(); });
+socket.on('partner-left', ({ reason }) => {
+  setChatting(false);
+  sys(reason === 'reported' ? '대화가 종료됐어요.' : reason === 'gone' ? '상대의 연결이 끊겨 대화가 종료됐어요.' : '상대가 대화를 끝냈어요.');
+});
+socket.on('partner-paused', () => sys('상대의 연결이 끊겼어요. 1분 동안 기다려 볼게요…'));
+$('#toHome').onclick = () => { msgs.innerHTML = ''; show('home'); stats(); };
+$('#newP').onclick = () => { msgs.innerHTML = ''; findPartner(); };
+
+// 재연결
+socket.on('resume-offer', ({ nick }) => { $('#resumeText').textContent = `${nick} 님과 대화를 이어갈까요?`; open('mResume'); });
+$('#resYes').onclick = () => { close('mResume'); socket.emit('resume-answer', { accept: true }); };
+$('#resNo').onclick = () => { close('mResume'); socket.emit('resume-answer', { accept: false }); };
+socket.on('resumed', () => sys('상대가 다시 연결됐어요.'));
+socket.on('resume-pending', () => { show('wait'); $('#waitHint').textContent = '끊긴 상대에게 다시 연결을 요청했어요.'; });
+
+// 신고
+$('#reportBtn').onclick = () => { if (!partner) return; open('mReport'); };
+$('#rSend').onclick = () => {
+  const reason = document.querySelector('input[name=rr]:checked').value;
+  socket.emit('report', { reason, detail: $('#rDetail').value });
+  close('mReport'); $('#rDetail').value = '';
+};
+socket.on('reported', () => { setChatting(false); sys('신고가 접수됐어요. 대화가 종료됐어요.'); });
+
+// 제한 / 이의제기
+const REASON = { sexual: '원치 않는 성적 대화', abuse: '욕설·비하', minor: '미성년자 의심', ad: '광고·홍보', etc: '기타', admin: '운영 정책 위반' };
+socket.on('banned', (b) => {
+  setChatting(false); show('banned');
+  $('#banInfo').textContent = `사유: ${REASON[b.reason] || b.reason}\n` + (b.until ? `해제 예정: ${new Date(b.until).toLocaleString('ko-KR')}` : '기간: 영구');
+  $('#banInfo').style.whiteSpace = 'pre-wrap';
+  if (b.appealed) { $('#appealBtn').disabled = true; $('#appealBtn').textContent = '이의제기 접수됨'; }
+});
+$('#appealBtn').onclick = () => socket.emit('appeal', { text: $('#appealText').value });
+socket.on('appealed', () => { toast('이의제기가 접수됐어요.'); $('#appealBtn').disabled = true; $('#appealBtn').textContent = '이의제기 접수됨'; });
+
+// 또 만나기
+$('#saveP').onclick = () => {
+  if (!partner) return;
+  const list = store.get('saved', []).filter((x) => x.pid !== partner.pid);
+  list.unshift({ pid: partner.pid, nick: partner.nick, at: Date.now() });
+  store.set('saved', list.slice(0, 50)); toast('또 만나기에 저장했어요.');
+};
+function renderSaved(status = {}) {
+  const list = store.get('saved', []), box = $('#savedList');
+  box.innerHTML = list.length ? '' : '<p class="hint">아직 저장한 상대가 없어요.</p>';
+  list.forEach((s) => {
+    const st = status[s.pid] || 'offline';
+    const row = document.createElement('div'); row.className = 'saved';
+    row.innerHTML = `<span class="n"><span class="dot ${st}"></span></span>`;
+    row.querySelector('.n').append(s.nick + (st === 'online' ? ' · 접속 중' : st === 'busy' ? ' · 대화 중' : ''));
+    const req = document.createElement('button'); req.className = 'btn small'; req.textContent = '대화 요청'; req.disabled = st !== 'online';
+    req.onclick = () => socket.emit('request', { pid: s.pid });
+    const del = document.createElement('button'); del.className = 'icon'; del.textContent = '삭제';
+    del.onclick = () => { store.set('saved', store.get('saved', []).filter((x) => x.pid !== s.pid)); renderSaved(status); };
+    row.append(req, del); box.appendChild(row);
+  });
+}
+$('#openSaved').onclick = () => { renderSaved(); open('mSaved'); socket.emit('online-check', store.get('saved', []).map((s) => s.pid)); };
+socket.on('online', renderSaved);
+let reqFrom = null;
+socket.on('request-in', ({ pid, nick }) => { reqFrom = pid; $('#reqText').textContent = `${nick} 님이 대화를 요청했어요.`; open('mReq'); });
+$('#reqYes').onclick = () => { close('mReq'); close('mSaved'); socket.emit('request-answer', { pid: reqFrom, accept: true }); };
+$('#reqNo').onclick = () => { close('mReq'); socket.emit('request-answer', { pid: reqFrom, accept: false }); };
+
+// 공지 (한 번만)
+const NOTICE_V = 1;
+if (store.get('notice', 0) < NOTICE_V) open('mNotice');
+$('#noticeOk').addEventListener('click', () => store.set('notice', NOTICE_V));
+
+// 문서
+const DOCS = {
+  rules: ['이용규칙', '1. 만 19세 미만은 이용할 수 없어요.\n2. 상대가 원하지 않는 성적 대화, 사진 전송을 하지 마세요.\n3. 욕설·비하·협박·괴롭힘은 금지예요.\n4. 연락처·SNS 강요, 광고·홍보, 금전 요구는 금지예요.\n5. 상대의 개인정보를 캐묻거나 외부에 퍼뜨리지 마세요.\n6. 위반이 신고되면 이용이 제한될 수 있어요. 제한 1건당 한 번 이의제기할 수 있어요.'],
+  terms: ['이용약관', '(운영자 정보와 함께 실제 약관으로 교체하세요.)\n\n제1조 목적\n제2조 서비스 내용: 익명 1:1 랜덤 채팅\n제3조 이용 자격: 만 19세 이상\n제4조 이용 제한 및 이의제기\n제5조 면책'],
+  privacy: ['개인정보처리방침', '(실제 방침으로 교체하세요.)\n\n· 가입 없이 이용하며, 대화 내용은 서버에 저장하지 않아요.\n· 신고가 접수된 경우에 한해 최근 대화 내용과 사진을 운영자 확인용으로 보관해요.\n· 브라우저 식별값(무작위 ID)을 이용 제한 관리에 사용해요.\n· 성인인증 시 성인 여부와 중복 확인용 암호값만 보관해요.'],
+};
+document.querySelectorAll('[data-doc]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); const [t, b] = DOCS[a.dataset.doc]; $('#docTitle').textContent = t; $('#docBody').textContent = b; open('mDoc'); }));
+</script>
+</body>
+</html>
